@@ -1,0 +1,497 @@
+﻿@using Sams.Extensions.Web
+@using Sams.Extensions
+@using Sams.Extensions.Model
+@using Sams.Extensions.Utility;
+@model Sams.Extensions.Web.Models.VEIWMODEL
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Branch - @ViewBag.ShowBranch</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+</head>
+<body>
+    <!-- Simple loader div -->
+    <div id="loaderdivTop" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%);
+     background-color: rgba(0,0,0,0.5); padding: 20px; border-radius: 10px; color:white; font-size:18px;">
+        Generating PDF... Please wait.
+    </div>
+
+    <div id="btndiv" style="padding:10px;">
+        <input action="action"
+               onclick="window.history.go(-1); return false;"
+               type="submit"
+               value="Back to Home" id="btnback" class="btn btn-primary" />
+        <input type="submit" class="btn btn-primary" id="btnpdf" value="Export to PDF" onclick="triggerPrint()" />
+        <input type="submit" class="btn btn-primary" id="btnpdf2" value="Download PDF" onclick="MakePDf()" />
+    </div>
+    <div id="loaderdiv" style="
+    position: fixed;
+    right: 50vw;
+    transform: translate(50%, 50%); display:none;
+">
+        <img style="width:100px;height:100px;" src="~/Images/loading-waiting.gif" />
+    </div>
+    <div id="pdfexport" class="no-split">
+        <style>
+            @@media print {
+                .start-new-page {
+                    page-break-before: always;
+                }
+
+                .no-print {
+                    display: none;
+                }
+
+                @@page {
+                    size: A4 portrait;
+                    margin: 6.20mm 0 6.20mm 0;
+                    -webkit-print-color-adjust: exact;
+                    font-family: 'Times New Roman', Times, serif, sans-serif;
+                    page-break-after: always;
+                }
+
+                header,
+                footer {
+                    display: none;
+                }
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+
+
+
+            th {
+                page-break-inside: avoid;
+            }
+        </style>
+        <div id="FinalReport" style="padding: 10px; text-align: center;">
+            <img style="width: 120px; padding-bottom: 8px; margin-left: 804px;" src="~/Images/logo.png" /><br />
+            <table class="table-bordered" style="
+               width: 100%; text-align:center; border-spacing:0px;
+               ">
+                <thead>
+                    <tr>
+                        <th colspan="5" style="background-color: #EB8317; color: white; font-family: Arial; font-size: 11px; font-weight: bold; border: 1px solid #000000 !important; padding: 10px; font-size: 20px; margin-bottom: 10px;">
+                            AXIS MAX LIFE BRANCH SUPERVISOR VISIT REPORT
+                        </th>
+
+                    </tr>
+                    <tr>
+                        <td height="10px;"></td>
+
+                    </tr>
+                    <tr style="color:black;font-family:Arial;font-size:11px;font-weight:bold;">
+                        <th style="border: 1px solid #000000 !important;padding: 10px;">Branch Code</th>
+                        <th style="border: 1px solid #000000 !important;padding: 10px;">Branch Name</th>
+                        <th style="border: 1px solid #000000 !important;padding: 10px;">APS Representative</th>
+                        <th style="border: 1px solid #000000 !important;padding: 10px;">Visit date</th>
+                        @*<th style="border: 1px solid #000000 !important;padding: 10px;">Checklist Type</th>*@
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr style="    background-color: rgba(var(--bs-info-rgb), var(--bs-bg-opacity)) !important;color:black;font-family:Arial;font-size:11px;">
+                        <td id="branchcode" style="border: 1px solid #000000 !important;padding: 10px;">@ViewBag.ShowBranch</td>
+                        <td id="branchname" style="border: 1px solid #000000 !important;padding: 10px;">@ViewBag.Branch</td>
+                        <td style="border: 1px solid #000000 !important;padding: 10px;">@Model.midhead.FONAME</td>
+                        <td style="border: 1px solid #000000 !important;padding: 10px;">@Model.midhead.AUDITTIME</td>
+                        @*<td style="border: 1px solid #000000 !important;padding: 10px;">@Model.midhead.CHECKLISTYPE</td>*@
+                    </tr>
+                </tbody>
+            </table>
+            <br />
+
+            <table id="table1" class="table-bordered" style="width: 100%;border-spacing:0px;
+">
+                <thead>
+                    <tr id="row1" style="background-color: #EB8317; color: White; font-family: Arial; font-size: 11px; font-weight: bold; ">
+                        <th style="border: 1px solid #000000 !important;padding: 10px;width:9.7%" class="Column1 text-center">
+                            S.No.
+                        </th>
+                        <th style="border: 1px solid #000000 !important;padding: 10px;width:20%" class="Column2 text-center">
+                            Question
+                        </th>
+                        <th style="border: 1px solid #000000 !important; padding: 10px;width:19%" class="Column3 text-center">
+                            Response
+                        </th>
+                        <th style="border: 1px solid #000000 !important; padding: 10px;width:27%" class="Column4 text-center">
+                            Photo
+                        </th>
+                        <th style="border: 1px solid #000000 !important;padding: 10px;width:25%" class="Column5 text-center">
+                            Comments
+                        </th>
+                    </tr>
+
+                </thead>
+            </table>
+            <table class="table-bordered" style="width: 100%;border-spacing:0px;">
+                <thead>
+
+                    <tr>
+                        <th colspan="5" style="background-color: silver;color:black;font-family:Arial;font-size:11px;font-weight:bold;text-align:center;padding:5px;width: 1px;border: 1px solid #000000 !important;padding: 10px;">
+                            @Model.midhead1.CHECKLISTYPE
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+
+            @{
+                int i = 1;
+            }
+            @foreach (var item in Model.subheader1.Select(x => x.MAINHEADER).Distinct())
+            {
+
+                <table id="table2" class="table-bordered" style="width: 100%;border-spacing:0px;">
+
+                    <thead>
+
+                        <tr>
+                            <th colspan="5" style="background-color: silver;color:black;font-family:Arial;font-size:11px;font-weight:bold;text-align:center;padding:5px;width: 1px;border: 1px solid #000000 !important;padding: 10px;">
+                                @item
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach (var subhead in Model.maxaudit1.Where(x => x.MAINHEADER == item))
+                        {
+                            <tr id="row1" style="background-color: white;color:black;font-family:Verdana;font-size:10px;font-weight:normal;text-align: center;">
+                                <td style="border: 1px solid #000000 !important;padding: 10px;width:10%" class="Column1">
+                                    @i
+                                </td>
+                                <td style="border: 1px solid #000000 !important; padding: 10px; width: 20%" class="Column2">
+                                    @subhead.SUBHEADER
+                                </td>
+                                <td style="border: 1px solid #000000 !important; padding: 10px; width: 20%" class="Column3">
+                                    @subhead.TEXT
+                                </td>
+                                <td style="border: 1px solid #000000 !important; padding: 10px; width: 15%" class="Column4 text-center">
+                                    <div style="padding: 5px;">
+                                        <div class="row">
+
+                                            <a href="@Url.Action("ViewMore", "BranchNew",new {CheckListId=subhead.CHECKLIST_ID,AuditDate=Model.midhead.AUDITTIME,Location=subhead.LocationAutoId,Branch=subhead.BRANCHCODE,CheckListType=subhead.CHECKLISTTYPE })" target="_blank">
+                                                @if (subhead.IMGAUTO_ID != 0)
+                                                {
+                                                    <img style="width:150px;height:125px ;margin: 0 auto;" src="@Url.Action("RetrieveImage", "BranchNew", new {ImageId = subhead.IMGAUTO_ID})">
+                                                }
+                                                else
+                                                {
+
+                                                    <p style="width:150px;height:125px ;margin: 0 auto;">
+
+                                                    </p>
+
+                                                }
+
+                                            </a>
+
+                                            <input type="hidden" id="imgUrl" value="@Url.Action("RetrieveImage2", "BranchNew", new {ImageId = subhead.IMGAUTO_ID})">
+
+
+                                        </div>
+                                        <div class="row">
+                                            @*<a href="@Url.Action("ViewMore", "BranchNew",new {CheckListId=subhead.CHECKLIST_ID,AuditDate=Model.midhead.AUDITTIME,Location=subhead.LocationAutoId,Branch=subhead.BRANCHCODE,CheckListType=subhead.CHECKLISTTYPE })" target="_blank">View More</a>*@
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #000000 !important; padding: 10px; width: 25%" class="Column5">
+                                    @subhead.REMARKS
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+
+            }
+            <br />
+            <div @*style=" margin-top: 41px; "*@ class="start-new-page">
+
+                <table class="table-bordered" style="width: 100%;border-spacing:0px;">
+                    <thead>
+
+                        <tr>
+                            <th colspan="5" style="background-color: silver;color:black;font-family:Arial;font-size:11px;font-weight:bold;text-align:center;padding:5px;width: 1px;border: 1px solid #000000 !important;padding: 10px;">
+                                @Model.midhead.CHECKLISTYPE
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
+                <table id="table1" class="table-bordered" style="width: 100%;border-spacing:0px;
+">
+                    <thead>
+                        <tr id="row1" style="background-color: #EB8317; color: White; font-family: Arial; font-size: 11px; font-weight: bold; ">
+                            <th style="border: 1px solid #000000 !important;padding: 10px;width:9.7%" class="Column1 text-center">
+                                S.No.
+                            </th>
+                            <th style="border: 1px solid #000000 !important;padding: 10px;width:20%" class="Column2 text-center">
+                                Question
+                            </th>
+                            <th style="border: 1px solid #000000 !important; padding: 10px;width:19%" class="Column3 text-center">
+                                Response
+                            </th>
+                            <th style="border: 1px solid #000000 !important; padding: 10px;width:27%" class="Column4 text-center">
+                                Photo
+                            </th>
+                            <th style="border: 1px solid #000000 !important;padding: 10px;width:25%" class="Column5 text-center">
+                                Comments
+                            </th>
+                        </tr>
+
+                    </thead>
+                </table>
+
+
+                @{
+                    int j = 1;
+                }
+                @foreach (var item in Model.subheader.Select(x => x.MAINHEADER).Distinct())
+                {
+                    <table id="table2" class="table-bordered" style="width: 100%;border-spacing:0px;">
+
+                        <thead>
+
+                            <tr>
+                                <th colspan="5" style="background-color: silver;color:black;font-family:Arial;font-size:11px;font-weight:bold;text-align:center;padding:5px;width: 1px;border: 1px solid #000000 !important;padding: 10px;">
+                                    @item
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach (var subhead in Model.maxaudit.Where(x => x.MAINHEADER == item))
+                            {
+                                <tr id="row1" style="background-color: white;color:black;font-family:Verdana;font-size:11px;font-weight:normal;text-align: center;">
+                                    <td style="border: 1px solid #000000 !important;padding: 10px;width:10%" class="Column1">
+                                        @j
+                                    </td>
+                                    <td style="border: 1px solid #000000 !important; padding: 10px; width: 20%" class="Column2">
+                                        @subhead.SUBHEADER
+                                    </td>
+                                    <td style="border: 1px solid #000000 !important; padding: 10px; width: 20%" class="Column3">
+                                        @subhead.TEXT
+                                    </td>
+                                    <td style="border: 1px solid #000000 !important; padding: 10px; width: 15%" class="Column4 text-center">
+                                        <div style="padding: 5px;">
+                                            <div class="row">
+
+                                                <a href="@Url.Action("ViewMore", "BranchNew",new {CheckListId=subhead.CHECKLIST_ID,AuditDate=Model.midhead.AUDITTIME,Location=subhead.LocationAutoId,Branch=subhead.BRANCHCODE,CheckListType=subhead.CHECKLISTTYPE })" target="_blank">
+                                                    @if (subhead.IMGAUTO_ID != 0)
+                                                    {
+                                                        <img style="width:150px;height:125px ;margin: 0 auto;" src="@Url.Action("RetrieveImage", "BranchNew", new {ImageId = subhead.IMGAUTO_ID})">
+                                                    }
+                                                    else
+                                                    {
+
+                                                        <p style="width:150px;height:125px ;margin: 0 auto;">
+
+                                                        </p>
+
+                                                    }
+
+                                                </a>
+
+                                                <input type="hidden" id="imgUrl" value="@Url.Action("RetrieveImage2", "BranchNew", new {ImageId = subhead.IMGAUTO_ID})">
+
+
+                                            </div>
+                                            <div class="row">
+                                                @*<a href="@Url.Action("ViewMore", "BranchNew",new {CheckListId=subhead.CHECKLIST_ID,AuditDate=Model.midhead.AUDITTIME,Location=subhead.LocationAutoId,Branch=subhead.BRANCHCODE,CheckListType=subhead.CHECKLISTTYPE })" target="_blank">View More</a>*@
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="border: 1px solid #000000 !important; padding: 10px; width: 25%" class="Column5">
+                                        @subhead.REMARKS
+                                    </td>
+                                </tr>
+                                j++;
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+
+            <div id="signature">
+                <div style="display: flex; justify-content: space-evenly; align-items: center;">
+                    <!-- Staff Signature -->
+                    <div style="text-align: center; margin: 20px;">
+                        <div style="border: 1px solid black; width: 283px; height: 150px; margin-left: -12px;">
+                            <img id="myImg" style="width: 200px; height: 100px;" src="@ViewBag.Image1" alt="Visit Image">
+                        </div>
+                        <p style="margin-top: 10px;">SPOC Signature</p>
+                        <p style="margin-top: 10px;">(AXIS Max Life Insurance)</p>
+                    </div>
+                    <!-- Client Signature -->
+                    <div style="text-align: center; margin: 20px;">
+                        <div style="border: 1px solid black; width: 283px; height: 150px;">
+                            @if (ViewBag.Image2 != null)
+                            {
+                                <img style="width: 200px; height: 100px;" src="@ViewBag.Image2" alt="Visit Image">
+                            }
+                        </div>
+                        <p style="margin-top: 10px;">Supervisor Signature</p>
+                        <p style="margin-top: 10px;">(AP Securitas)</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</body>
+</html>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+@*<script src="~/Scripts/CommonFunctions.js"></script>*@
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js">
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.13/jspdf.plugin.autotable.min.js"></script>
+<script src="~/Scripts/CommonFunctions.js"></script>
+<script type="text/javascript">
+
+    function triggerPrint() {
+        
+        window.onbeforeprint = function () {
+            $('#btnpdf').hide();
+            $('#btnpdf2').hide();
+            $('#btnback').hide();
+        };
+
+        window.onafterprint = function () {
+            $('#btnpdf').show();
+            $('#btnback').show();
+            $('#btnpdf2').show();
+        };
+
+        // Trigger the print dialog
+        var timeoutId = setTimeout(function () {
+            window.print();
+        }, 2000);
+
+ 
+
+
+    }
+
+    function triggerPrint2() {
+
+        //window.jsPDF = window.jspdf.jsPDF;
+        //const doc = new jsPDF({
+        //    orientation: "portrait",
+        //    format: "a4",
+        //    unit: "mm",
+        //    putOnlyUsedFonts: true,
+        //    compress: true,
+        //});
+
+        //// Embed the font
+        ////const myFont = "/fonts/Poppins-Light.ttf";
+        ////doc.addFileToVFS("Poppins-Light.ttf", myFont);
+        ////doc.addFont(myFont, "Poppins-Light", "normal");
+        ////doc.setFont("Poppins-Light");
+
+        //const content = document.getElementById("pdfexport")?.innerHTML;
+
+        //doc.html(content, {
+        //    autoPaging: "text",
+        //    html2canvas: {
+        //        /** The scale to use for rendering. Defaults to the browsers device pixel ratio. */
+        //        scale: 0.25,
+        //        /** Define the heigt of the canvas in pixels. If null, renders with full height of the window. */
+        //        height: document.body.scrollHeight,
+        //    },
+        //});
+
+        window.jsPDF = window.jspdf.jsPDF;
+       
+        let jsPdf = new jsPDF('l', 'mm', [1000, 1000]);
+            var htmlElement = document.getElementById('pdfexport');
+            // you need to load html2canvas (and dompurify if you pass a string to html)
+            const opt = {
+                callback: function (jsPdf) {
+                    jsPdf.save("Test.pdf");
+                    // to open the generated PDF in browser window
+                    // window.open(jsPdf.output('bloburl'));
+                },
+                margin: [20, 20, 20, 20],
+                autoPaging: 'text',
+                html2canvas: {
+                    allowTaint: true,
+                    dpi: 300,
+                    letterRendering: true,
+                    logging: false,
+                    scale: .8,
+                    height: document.body.scrollHeight,
+                }
+            }
+
+            jsPdf.html(htmlElement, opt);
+        
+
+
+    }
+    @*function triggerPrint2() {
+
+        $("#loaderdiv").show(); // Show the image before exporting
+
+        const { jsPDF } = window.jspdf;
+        let doc = new jsPDF('p', 'mm', 'a4'); // 'p' for Portrait mode
+
+        let pdfjs = document.querySelector('#pdfexport');
+
+        doc.html(pdfjs, {
+            callback: function (doc) {
+                let pageHeight = doc.internal.pageSize.height; // A4 height in mm
+                let contentHeight = pdfjs.offsetHeight * 0.2645; // Convert px to mm
+
+                if (contentHeight > pageHeight - 20) {
+                    doc.addPage(); // Add a new page if content exceeds page height
+                }
+
+                doc.save('@Model.midhead.BRANCHNAME' +'-'+' @Model.midhead.BRANCHCODE'+".pdf");
+                $("#loaderdiv").hide();
+            },
+            x: 10,
+            y: 10,
+            width: 190, // Adjust width to fit A4 portrait
+            windowWidth: 1024 // Improve rendering for tables
+        });
+    }*@
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+</script>
+
+
+
